@@ -299,7 +299,7 @@
         .arq-acoes { display: flex; gap: 6px; flex-shrink: 0; }
         .arq-acoes button { width: auto; padding: 6px 10px; font-size: 13px; }
 
-        /* ===== JANELINHA DE RESPOSTA DE ÁUDIO (LOGO ABAIXO DA JANELA DE RESPOSTA / INPUT AREA) ===== */
+        /* ===== JANELINHA DE RESPOSTA DE ÁUDIO (logo abaixo do balão de resposta da IA) ===== */
         .audio-janela {
             background: rgba(22, 22, 26, 0.95);
             backdrop-filter: blur(14px);
@@ -323,6 +323,12 @@
             border-width: 0px;
             pointer-events: none;
             transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .chat-area .audio-janela {
+            width: auto;
+            max-width: 90%;
+            align-self: flex-start;
+            flex-shrink: 0;
         }
         .audio-janela.ativa {
             max-height: 80px;
@@ -494,22 +500,22 @@
         <button id="btn-enviar" data-i="send"></button>
     </div>
 
-    <!-- Janelinha com Ondas de Áudio (Logo abaixo da janela de resposta / input area) -->
-    <div id="audio-janela" class="audio-janela">
-        <div class="audio-janela-corpo">
-            <div class="audio-ondas">
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-                <span class="onda-barra"></span>
-            </div>
-            <span class="audio-janela-titulo" id="audio-janela-titulo" data-i="audioPlaying"></span>
+</div>
+
+<div id="audio-janela" class="audio-janela">
+    <div class="audio-janela-corpo">
+        <div class="audio-ondas">
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
+            <span class="onda-barra"></span>
         </div>
-        <button class="audio-janela-fechar" id="btn-audio-fechar" title="Parar fala">⏹</button>
+        <span class="audio-janela-titulo" id="audio-janela-titulo" data-i="audioPlaying"></span>
     </div>
+    <button class="audio-janela-fechar" id="btn-audio-fechar" title="Parar fala">⏹</button>
 </div>
 
 <div class="modal" id="modal-memorias">
@@ -1239,10 +1245,30 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
 
     function fecharJanelaAudio() {
         const j = $('audio-janela');
-        if (j) j.classList.remove('ativa');
+        if (j) {
+            j.classList.remove('ativa');
+            if (j.parentElement !== document.body) document.body.appendChild(j);
+        }
         if (botaoSpkAtivo) {
             botaoSpkAtivo.classList.remove('falando');
             botaoSpkAtivo = null;
+        }
+    }
+
+    // Coloca a janelinha logo abaixo do balão da resposta que está sendo lida
+    function posicionarJanelaAudio(botaoRef = null) {
+        const j = $('audio-janela');
+        if (!j) return;
+        let bolha = botaoRef && botaoRef.closest ? botaoRef.closest('.message.viva') : null;
+        if (!bolha) {
+            const todas = document.querySelectorAll('#chat-container .message.viva');
+            bolha = todas[todas.length - 1] || null;
+        }
+        if (bolha && bolha.parentElement) {
+            bolha.parentElement.insertBefore(j, bolha.nextSibling);
+            requestAnimationFrame(() => { try { j.scrollIntoView({ block: 'nearest' }); } catch (e) { } });
+        } else {
+            $('chat-container').appendChild(j);
         }
     }
 
@@ -1268,9 +1294,10 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
         falando = true;
         atualizarMic();
 
-        // Ativa a janelinha visual e destaca o botão se houver
+        // Ativa a janelinha visual logo abaixo do balão da IA e destaca o botão se houver
         const j = $('audio-janela');
         if (j) {
+            posicionarJanelaAudio(botaoRef);
             $('audio-janela-titulo').textContent = t('audioPlaying');
             j.classList.add('ativa');
         }
