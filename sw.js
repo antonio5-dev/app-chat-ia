@@ -1,5 +1,5 @@
 // Service Worker do Chat de IA (Gemini)
-const CACHE_NAME = 'chat-ia-cache-v9';
+const CACHE_NAME = 'chat-ia-cache-v10';
 const ASSETS = [
   './',
   './index.html',

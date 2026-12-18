@@ -281,6 +281,22 @@
         .mem-acoes { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
         .mem-acoes button { width: auto; padding: 6px 10px; font-size: 13px; }
         .mem-texto small { color: #9ca3af; }
+        /* ===== biblioteca de arquivos ===== */
+        #btn-arquivos { white-space: nowrap; }
+        #painel-arquivos { display: none; flex-direction: column; align-items: stretch; gap: 8px; max-height: 55vh; overflow-y: auto; }
+        #painel-arquivos.open { display: flex; }
+        .arq-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .arq-topo h3 { font-size: 16px; color: #fff; }
+        .arq-topo button { width: auto; padding: 6px 12px; font-size: 14px; }
+        #lista-arquivos { display: flex; flex-direction: column; gap: 6px; }
+        .arq-item { background: #2a2a2a; border: 1px solid #444; border-radius: 8px; padding: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .arq-info { flex: 1; min-width: 140px; }
+        .arq-nome { font-size: 15px; color: #fff; word-break: break-all; }
+        .arq-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+        .arq-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #374151; color: #d1d5db; margin-right: 4px; }
+        .arq-tag.ia { background: #1d4ed8; color: #fff; }
+        .arq-acoes { display: flex; gap: 6px; flex-shrink: 0; }
+        .arq-acoes button { width: auto; padding: 6px 10px; font-size: 13px; }
     </style>
 </head>
 
@@ -300,8 +316,18 @@
     <div class="app-header">
         <button class="icon-btn" id="btn-menu">☰</button>
         <h1 id="titulo-conv"></h1>
+        <button class="icon-btn" id="btn-arquivos">📁 <span data-i="files"></span></button>
         <button class="btn-instalar" id="btn-instalar" data-i="install"></button>
         <button class="icon-btn" id="btn-config">⚙</button>
+    </div>
+
+    <div class="header-controls" id="painel-arquivos">
+        <div class="arq-topo">
+            <h3 data-i="library"></h3>
+            <button class="secondary" id="btn-fechar-arquivos" data-i="close"></button>
+        </div>
+        <div class="rotulo" data-i="libraryHint"></div>
+        <div id="lista-arquivos"></div>
     </div>
 
     <div class="header-controls" id="painel-config">
@@ -409,7 +435,11 @@
             unsupported: 'Unsupported, empty or binary file.', tooBig: 'PDF too large (max ~14 MB).',
             truncated: 'Text cut to the first 300,000 characters: ', exported: 'Backup exported! Check your Downloads folder.',
             invalid: 'Invalid file: nothing to import.', importConfirm: 'Import this backup? This REPLACES all current chats and memories.',
-            importDone: 'Import complete!', saved: 'Saved!', sample: 'This is my voice at this speed.'
+            importDone: 'Import complete!', saved: 'Saved!', sample: 'This is my voice at this speed.',
+            files: 'Files', library: 'File library', libraryHint: 'Files created by the AI and files you sent, stored in this browser. Download or delete each one.',
+            libraryEmpty: 'No files yet. Ask the AI to create a .txt file or attach a file in a chat.', download: 'Download',
+            deleteFileConfirm: 'Delete "{n}" from the browser library?', fileDeleted: 'File deleted.', originAI: 'AI', originUpload: 'Sent by you',
+            fileSaved: 'File saved to the library: {n}', fileErr: "Couldn't save the file.", toolLimit: 'Too many tool calls in a row.'
         },
         pt: {
             install: 'Instalar app', respLang: 'Idioma das respostas da IA', respAuto: 'Igual à minha mensagem', queue: 'Ainda não resumidas', queueHint: 'Apagar aqui só tira a mensagem da memória; ela continua na conversa.', queueWhere: 'Gerencie no menu ☰.', selAll: 'Selecionar todas', delSel: 'Apagar selecionadas', delAll: 'Apagar todas', delQueueOne: 'Tirar esta mensagem da fila de memória? Ela continua na conversa.', delSelConfirm: 'Apagar {n} item(ns) selecionado(s)?', delAllConfirm: 'Apagar TODOS os itens desta lista?', you: 'Você', storage: 'Armazenamento de anexos', stFiles: 'Anexos guardados', stBrowser: 'Total no navegador', freeSpace: 'Liberar espaço (anexos antigos)', retention: 'Limpar anexos automaticamente após', retNever: 'Nunca', ret7: '7 dias', ret30: '30 dias', ret90: '90 dias', cleanNone: 'Nada para limpar: só restam os anexos mais recentes de cada conversa.', cleanConfirm: 'Remover o conteúdo de {n} anexo(s) antigo(s) (cerca de {s})? O texto das conversas e as miniaturas das imagens ficam, mas a IA não poderá mais ler esses arquivos. Os 2 anexos mais recentes de cada conversa são mantidos.', retConfirm: 'Remover agora o conteúdo de {n} anexo(s) com mais de {d} dias (cerca de {s})? A partir de agora isso roda automaticamente.', cleanDone: 'Pronto.', newChat: '+ Nova conversa', defaultTitle: 'Nova conversa', uiLang: 'Idioma da interface',
@@ -428,7 +458,11 @@
             unsupported: 'Arquivo não suportado, vazio ou binário.', tooBig: 'PDF grande demais (máx. ~14 MB).',
             truncated: 'Texto cortado nos primeiros 300.000 caracteres: ', exported: 'Backup exportado! Veja a pasta Downloads.',
             invalid: 'Arquivo inválido: nada para importar.', importConfirm: 'Importar este backup? Isso SUBSTITUI todas as conversas e memórias atuais.',
-            importDone: 'Importação concluída!', saved: 'Salvo!', sample: 'Esta é a minha voz nesta velocidade.'
+            importDone: 'Importação concluída!', saved: 'Salvo!', sample: 'Esta é a minha voz nesta velocidade.',
+            files: 'Arquivos', library: 'Biblioteca de arquivos', libraryHint: 'Arquivos criados pela IA e arquivos que você enviou, guardados neste navegador. Baixe ou apague cada um.',
+            libraryEmpty: 'Nenhum arquivo ainda. Peça à IA para criar um arquivo .txt ou anexe um arquivo no chat.', download: 'Baixar',
+            deleteFileConfirm: 'Apagar "{n}" da biblioteca do navegador?', fileDeleted: 'Arquivo apagado.', originAI: 'IA', originUpload: 'Enviado por você',
+            fileSaved: 'Arquivo salvo na biblioteca: {n}', fileErr: 'Não foi possível salvar o arquivo.', toolLimit: 'Muitas chamadas de ferramenta seguidas.'
         }
     };
     let LANG = localStorage.getItem('chat_lang') === 'pt' ? 'pt' : 'en';
@@ -466,7 +500,7 @@
     let RESP_LANG = localStorage.getItem('chat_resp') || 'auto';   // idioma das respostas da IA: auto | en | pt
 
     const DB_NAME = 'viva_memoria_db';
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;
     let db, convAtual = null, enviando = false, pendentes = [];
 
     // Regras da memória (agora sobre a fila global de mensagens de TODAS as conversas)
@@ -485,7 +519,9 @@
         document.title = LANG === 'pt' ? 'Chat de IA (Gemini)' : 'AI Chat (Gemini)';
         document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
         document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
-        if (db) renderFila();
+        const ba = $('btn-arquivos');
+        if (ba) { ba.title = t('files'); ba.setAttribute('aria-label', t('files')); }
+        if (db) { renderFila(); renderArquivos(); }
     }
 
     // ==========================================
@@ -553,7 +589,7 @@
             const r = indexedDB.open(DB_NAME, DB_VERSION);
             r.onupgradeneeded = (e) => {
                 const d = e.target.result;
-                for (const s of ['memoria_recente', 'memoria_permanente', 'perfil', 'conversas', 'anexos']) {
+                for (const s of ['memoria_recente', 'memoria_permanente', 'perfil', 'conversas', 'anexos', 'arquivos']) {
                     if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id', autoIncrement: true });
                 }
                 if (!d.objectStoreNames.contains('mensagens')) {
@@ -581,7 +617,7 @@
     // Limpar = apaga só o CONTEÚDO do arquivo; texto da conversa e miniaturas ficam.
     // ==========================================
     const tamRec = (r) => (r.data ? Math.round(r.data.length * 0.75) : 0) + (r.texto ? r.texto.length : 0);
-    const fmt = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e3) + ' KB';
+    const fmt = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : b >= 1e3 ? Math.round(b / 1e3) + ' KB' : Math.round(b) + ' B';
     async function tamMeta(a) {
         if (a.tam != null) return a.tam;
         const r = await dbGet('anexos', a.id);
@@ -650,16 +686,16 @@
     // ==========================================
     // API GEMINI (aceita texto simples ou lista "contents" multimodal)
     // ==========================================
-    async function chamarGemini(entrada, o = {}) {
+    async function requisicaoGemini(contents, o = {}, ferramentas = null) {
         if (!API_KEY) throw new Error(t('noKey'));
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`;
-        const contents = typeof entrada === 'string' ? [{ role: 'user', parts: [{ text: entrada }] }] : entrada;
         const corpo = { contents };
         if (o.sistema) corpo.systemInstruction = { parts: [{ text: o.sistema }] };
         const cfg = {};
         if (typeof o.temperatura === 'number') cfg.temperature = o.temperatura;
         if (o.json) cfg.responseMimeType = 'application/json';
         if (Object.keys(cfg).length) corpo.generationConfig = cfg;
+        if (ferramentas) corpo.tools = [{ functionDeclarations: ferramentas }];
 
         const resp = await fetch(url, {
             method: 'POST',
@@ -670,10 +706,96 @@
             const err = await resp.json().catch(() => ({}));
             throw new Error(err.error?.message || 'API error ' + resp.status);
         }
-        const data = await resp.json();
+        return await resp.json();
+    }
+
+    async function chamarGemini(entrada, o = {}) {
+        const contents = typeof entrada === 'string' ? [{ role: 'user', parts: [{ text: entrada }] }] : entrada;
+        const data = await requisicaoGemini(contents, o);
         const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
         if (!txt) throw new Error(t('empty'));
         return txt;
+    }
+
+    // ==========================================
+    // FERRAMENTA: CRIAR ARQUIVO .TXT NA BIBLIOTECA DO NAVEGADOR
+    // ==========================================
+    const FERRAMENTAS = [{
+        name: 'criar_arquivo_txt',
+        description: "Create and save a plain text (.txt) file in the user's browser file library (not on disk). " +
+            "Call this whenever the user asks you to create, save, write or generate a .txt/text file. " +
+            "The user can later open the Files tab to download or delete it.",
+        parameters: {
+            type: 'OBJECT',
+            properties: {
+                nome: { type: 'STRING', description: 'File name, for example "notas.txt". The .txt extension is added if missing.' },
+                conteudo: { type: 'STRING', description: 'The complete UTF-8 text content of the file.' }
+            },
+            required: ['nome', 'conteudo']
+        }
+    }];
+
+    function normalizarNomeTxt(nome) {
+        let n = String(nome ?? '').replace(/[\u0000-\u001f\u007f]/g, '').split(/[\\/]/).pop().trim();
+        n = n.replace(/[<>:"|?*]/g, '_').replace(/\s+/g, ' ').replace(/^\.+/, '').trim();
+        if (!n) n = 'arquivo.txt';
+        if (!/\.txt$/i.test(n)) n = n.replace(/\.[^.\s]{1,10}$/, '') + '.txt';
+        if (n.length > 120) n = n.slice(0, 116).replace(/\.+$/, '') + '.txt';
+        return n;
+    }
+
+    async function salvarArquivoTxt(nome, conteudo) {
+        const nomeFinal = normalizarNomeTxt(nome);
+        const texto = String(conteudo ?? '');
+        const existentes = await dbGetAll('arquivos');
+        const igual = existentes.find(x => (x.nome || '').toLowerCase() === nomeFinal.toLowerCase());
+        const agora = new Date().toISOString();
+        if (igual) await dbPut('arquivos', { ...igual, nome: nomeFinal, texto, criado: igual.criado || agora, atualizado: agora });
+        else await dbAdd('arquivos', { nome: nomeFinal, texto, criado: agora, atualizado: agora });
+        await renderArquivos();
+        return { nome: nomeFinal, caracteres: texto.length };
+    }
+
+    async function executarFerramenta(chamada) {
+        const nome = chamada && chamada.name;
+        if (nome !== 'criar_arquivo_txt') return { ok: false, erro: 'Ferramenta desconhecida.' };
+        try {
+            const a = chamada.args || {};
+            const r = await salvarArquivoTxt(a.nome ?? a.filename ?? a.name ?? 'arquivo', a.conteudo ?? a.content ?? a.texto ?? '');
+            return {
+                ok: true, nome: r.nome, caracteres: r.caracteres,
+                mensagem: `File "${r.nome}" saved in the app's browser library. Tell the user it is available in the Files tab to download or delete.`
+            };
+        } catch (e) {
+            return { ok: false, erro: e.message || t('fileErr') };
+        }
+    }
+
+    // Conversa normal do chat, permitindo que a IA chame ferramentas (criar .txt)
+    async function conversarComGemini(contents, o = {}) {
+        const hist = contents.map(c => ({ role: c.role, parts: c.parts.map(p => ({ ...p })) }));
+        const salvos = [];
+        for (let passo = 0; passo < 8; passo++) {
+            const data = await requisicaoGemini(hist, o, FERRAMENTAS);
+            const content = data.candidates?.[0]?.content;
+            const parts = content?.parts || [];
+            const chamadas = parts.filter(p => p.functionCall);
+            const txt = parts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text).join('').trim();
+            if (!chamadas.length) {
+                if (!txt) throw new Error(t('empty'));
+                return txt;
+            }
+            hist.push(content && content.parts ? content : { role: 'model', parts });
+            const respostas = [];
+            for (const p of chamadas) {
+                const r = await executarFerramenta(p.functionCall);
+                if (r.ok && r.nome) salvos.push(r.nome);
+                respostas.push({ functionResponse: { name: p.functionCall.name, response: { result: r } } });
+            }
+            hist.push({ role: 'user', parts: respostas });
+        }
+        if (salvos.length) return t('fileSaved').replace('{n}', salvos.join(', '));
+        throw new Error(t('toolLimit'));
     }
 
     // ==========================================
@@ -741,11 +863,11 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
     // ==========================================
     // EXPORTAR / IMPORTAR
     // ==========================================
-    const STORES_BACKUP = ['conversas', 'mensagens', 'anexos', 'memoria_permanente', 'perfil'];
+    const STORES_BACKUP = ['conversas', 'mensagens', 'anexos', 'arquivos', 'memoria_permanente', 'perfil'];
 
     async function exportarTudo() {
         try {
-            const d = { versao: 2, exportado_em: new Date().toISOString(), personalidade: PERSONALIDADE };
+            const d = { versao: 3, exportado_em: new Date().toISOString(), personalidade: PERSONALIDADE };
             for (const s of STORES_BACKUP) d[s] = await dbGetAll(s);
             const url = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' }));
             const a = document.createElement('a');
@@ -758,7 +880,7 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
     async function importarTudo(arquivo) {
         try {
             const d = JSON.parse(await arquivo.text());
-            if (!d.mensagens && !d.memoria_recente && !d.memoria_permanente && !d.perfil) throw new Error(t('invalid'));
+            if (!d.mensagens && !d.memoria_recente && !d.memoria_permanente && !d.perfil && !d.arquivos) throw new Error(t('invalid'));
             if (!confirm(t('importConfirm'))) return;
             for (const s of [...STORES_BACKUP, 'memoria_recente']) await limparStore(s);
             const mc = {}, ma = {};
@@ -772,7 +894,7 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
                 await dbAdd('mensagens', r);
             }
             if (!d.mensagens) await importarRecentes((d.memoria_recente || []).sort((a, b) => a.id - b.id));  // backup da versão 1
-            for (const s of ['memoria_permanente', 'perfil']) {
+            for (const s of ['memoria_permanente', 'perfil', 'arquivos']) {
                 for (const m of d[s] || []) { const { id, ...r } = m; await dbAdd(s, r); }
             }
             if (d.personalidade) { PERSONALIDADE = d.personalidade; localStorage.setItem('viva_personalidade', d.personalidade); }
@@ -1074,7 +1196,10 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
             : RESP_LANG === 'pt' ? 'Always reply in Brazilian Portuguese (português do Brasil).'
             : "Always reply in the same language as the user's latest message. The language of the profile, the memories, earlier replies or these instructions must NOT decide the reply language.";
         return `${PERSONALIDADE}\n\n--- USER PROFILE ---\n${perfil || '(none yet)'}\n\n` +
-            `--- PERMANENT MEMORIES (from all chats; they may be written in any language) ---\n${perm || '(none yet)'}\n\nLANGUAGE RULE: ${regra}`;
+            `--- PERMANENT MEMORIES (from all chats; they may be written in any language) ---\n${perm || '(none yet)'}\n\nLANGUAGE RULE: ${regra}\n\n` +
+            `TEXT FILE TOOL: You have the tool "criar_arquivo_txt" which saves plain-text (.txt) files in the user's browser file library (not on the device's disk). ` +
+            `Whenever the user asks you to create, save, write or generate a .txt/text file (or a text document to download), you MUST call criar_arquivo_txt with a clear file name and the complete content, instead of only pasting the content in the chat. ` +
+            `After the tool succeeds, reply briefly confirming the file name and that it can be downloaded or deleted in the Files tab. Never claim a file was saved unless you called the tool.`;
     }
 
     // Histórico da conversa aberta (últimas N mensagens). Anexos completos só nas 2 últimas mensagens que tiverem anexo.
@@ -1125,7 +1250,7 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
             await tocarConversa(convId, texto || (meta[0] && meta[0].nome));
 
             alvo = adicionarMensagem('viva', '...');
-            const resp = await chamarGemini(await montarContents(convId), { temperatura: TEMPERATURA, sistema: await montarSistema() });
+            const resp = await conversarComGemini(await montarContents(convId), { temperatura: TEMPERATURA, sistema: await montarSistema() });
             alvo.textContent = resp;
             await dbAdd('mensagens', { conversaId: convId, role: 'viva', texto: resp, anexos: [], timestamp: new Date().toISOString(), processada: 0 });
             renderFila();
@@ -1261,11 +1386,131 @@ ${it.map(m => '- ' + m.texto).join('\n')}`, { temperatura: 0.3, json: true });
     $('btn-fechar-memorias').onclick = () => { $('modal-memorias').style.display = 'none'; };
 
     // ==========================================
+    // INTERFACE: BIBLIOTECA DE ARQUIVOS (criados pela IA + enviados)
+    // ==========================================
+    function fmtDataArquivo(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(LANG === 'pt' ? 'pt-BR' : 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    async function listarBiblioteca() {
+        const itens = [];
+        for (const r of await dbGetAll('arquivos')) {
+            itens.push({
+                key: 'ia-' + r.id, origem: 'ia', id: r.id, nome: r.nome || 'arquivo.txt',
+                texto: r.texto ?? '', dataBin: null, mime: 'text/plain;charset=utf-8',
+                tamanho: new Blob([r.texto ?? '']).size, quando: r.atualizado || r.criado || ''
+            });
+        }
+        const quandoAnexo = {};
+        for (const m of await dbGetAll('mensagens')) {
+            for (const a of m.anexos || []) if (!quandoAnexo[a.id]) quandoAnexo[a.id] = m.timestamp || '';
+        }
+        for (const r of await dbGetAll('anexos')) {
+            if (r.limpo) continue;
+            if (r.texto == null && !r.data) continue;
+            const temTexto = r.texto != null;
+            const mime = r.mime || 'text/plain;charset=utf-8';
+            itens.push({
+                key: 'att-' + r.id, origem: 'upload', id: r.id, nome: r.nome || 'arquivo',
+                texto: temTexto ? r.texto : null, dataBin: temTexto ? null : r.data, mime,
+                tamanho: temTexto ? new Blob([r.texto]).size : Math.round((r.data || '').length * 0.75),
+                quando: quandoAnexo[r.id] || ''
+            });
+        }
+        return itens.sort((a, b) => String(b.quando).localeCompare(String(a.quando)));
+    }
+
+    async function renderArquivos() {
+        if (!db) return;
+        const box = $('lista-arquivos');
+        if (!box) return;
+        const itens = await listarBiblioteca();
+        if (!itens.length) {
+            box.innerHTML = `<p class="vazio">${esc(t('libraryEmpty'))}</p>`;
+            return;
+        }
+        box.innerHTML = itens.map(x => {
+            const meta = [fmt(x.tamanho || 0), fmtDataArquivo(x.quando)].filter(Boolean);
+            const icon = x.origem === 'ia' ? '📄' : (x.mime || '').startsWith('image/') ? '🖼' : (x.mime || '').includes('pdf') ? '📕' : '📎';
+            return `<div class="arq-item">` +
+                `<div class="arq-info"><div class="arq-nome">${icon} ${esc(x.nome)}</div>` +
+                `<div class="arq-meta"><span class="arq-tag${x.origem === 'ia' ? ' ia' : ''}">${esc(x.origem === 'ia' ? t('originAI') : t('originUpload'))}</span>${esc(meta.join(' · '))}</div></div>` +
+                `<div class="arq-acoes">` +
+                `<button data-acao="baixar" data-key="${esc(x.key)}" title="${esc(t('download'))}">⬇ ${esc(t('download'))}</button>` +
+                `<button class="danger" data-acao="apagar" data-key="${esc(x.key)}" title="${esc(t('del'))}">🗑 ${esc(t('del'))}</button>` +
+                `</div></div>`;
+        }).join('');
+    }
+
+    function baixarBlob(blob, nome) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = nome;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function baixarArquivo(key) {
+        if (key.startsWith('ia-')) {
+            const r = await dbGet('arquivos', Number(key.slice(3)));
+            if (!r) return;
+            baixarBlob(new Blob([r.texto ?? ''], { type: 'text/plain;charset=utf-8' }), r.nome || 'arquivo.txt');
+            return;
+        }
+        if (key.startsWith('att-')) {
+            const r = await dbGet('anexos', Number(key.slice(4)));
+            if (!r || r.limpo) return;
+            if (r.texto != null) {
+                baixarBlob(new Blob([r.texto], { type: r.mime || 'text/plain;charset=utf-8' }), r.nome || 'arquivo.txt');
+            } else if (r.data) {
+                const bin = atob(r.data);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                baixarBlob(new Blob([bytes], { type: r.mime || 'application/octet-stream' }), r.nome || 'arquivo');
+            }
+        }
+    }
+
+    async function apagarArquivo(key) {
+        const item = (await listarBiblioteca()).find(x => x.key === key);
+        if (!item) return;
+        if (!confirm(t('deleteFileConfirm').replace('{n}', item.nome))) return;
+        if (item.origem === 'ia') await dbDelete('arquivos', item.id);
+        else { await limparConteudo([item.id]); atualizarArmazenamento(); }
+        await renderArquivos();
+    }
+
+    function mostrarPainelArquivos(abrir) {
+        const p = $('painel-arquivos');
+        if (abrir === undefined) abrir = !p.classList.contains('open');
+        p.classList.toggle('open', abrir);
+        if (abrir) {
+            $('painel-config').classList.remove('open');
+            renderArquivos();
+        }
+    }
+
+    $('btn-arquivos').onclick = () => mostrarPainelArquivos();
+    $('btn-fechar-arquivos').onclick = () => mostrarPainelArquivos(false);
+    $('lista-arquivos').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-acao]');
+        if (!b) return;
+        if (b.dataset.acao === 'baixar') await baixarArquivo(b.dataset.key);
+        else if (b.dataset.acao === 'apagar') await apagarArquivo(b.dataset.key);
+    });
+
+    // ==========================================
     // INTERFACE: EVENTOS E CONFIGURAÇÕES
     // ==========================================
     $('btn-enviar').onclick = enviarMensagem;
     $('user-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagem(); });
-    $('btn-config').onclick = () => { if ($('painel-config').classList.toggle('open')) renderArmazenamento(); };
+    $('btn-config').onclick = () => {
+        const abrindo = $('painel-config').classList.toggle('open');
+        if (abrindo) { $('painel-arquivos').classList.remove('open'); renderArmazenamento(); }
+    };
     $('btn-menu').onclick = () => { renderLista(); renderFila(); $('drawer').classList.add('open'); $('overlay').classList.add('open'); };
     $('overlay').onclick = fecharDrawer;
     $('btn-nova').onclick = async () => {
