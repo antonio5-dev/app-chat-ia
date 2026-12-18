@@ -39,11 +39,13 @@ Um aplicativo web progressivo (PWA) para conversar com inteligência artificial.
 - Arquivos de texto: `.txt`, `.md`, `.csv`, `.json`, `.html`, código-fonte e similares (primeiros 300.000 caracteres).
 - O conteúdo completo dos anexos só é enviado nas 2 últimas mensagens que têm anexo; as anteriores aparecem para a IA apenas como nome de arquivo.
 - **Controle de armazenamento:** os anexos ficam no navegador até você apagar a conversa. Em ⚙ dá para ver quanto espaço usam. **Liberar espaço** remove o conteúdo dos anexos antigos (os 2 mais recentes de cada conversa são mantidos). A **limpeza automática** faz o mesmo sozinha para anexos com mais de 7, 30 ou 90 dias (desligada por padrão). O texto das conversas e as miniaturas das imagens sempre ficam; a IA só deixa de conseguir ler os arquivos removidos.
+- **Arquivos `.txt` criados pela IA:** peça à IA para criar, escrever ou salvar um arquivo `.txt`. Ela usa a ferramenta `criar_arquivo_txt` para guardar o texto completo na biblioteca do navegador — nada é gravado no disco do aparelho. Se já existir um arquivo com o mesmo nome na biblioteca, ele é atualizado.
+- **Biblioteca de arquivos (📁 Arquivos):** uma aba fechável no cabeçalho lista os arquivos criados pela IA e os arquivos que você enviou como anexo. Mostra nome, origem, tamanho e data, e permite **baixar** ou **apagar** cada arquivo individualmente. Apagar um anexo da biblioteca remove o conteúdo guardado (a mensagem mantém só o nome do arquivo); apagar um arquivo criado pela IA o remove da biblioteca.
 
 **Interface e PWA**
 - Interface em inglês (padrão) e português (BR).
 - Botão de instalação para celular ou PC. Um service worker guarda o app em cache (para conversar ainda é preciso internet).
-- Exportar / Importar todas as conversas e memórias (backups de versões antigas também podem ser importados).
+- Exportar / Importar todas as conversas, memórias, anexos e a biblioteca de arquivos (backups de versões antigas também podem ser importados).
 
 ---
 
@@ -76,9 +78,9 @@ O que você precisa ter:
 
 ## 🔒 Privacidade
 
-- Conversas, memórias e anexos ficam só no seu navegador (IndexedDB). A chave de API fica no localStorage do navegador.
-- Mensagens, anexos e memórias são enviados à API do Gemini (Google) para gerar as respostas. A voz é enviada pelo Chrome ao serviço de fala do Google.
-- Quem tiver acesso ao perfil do seu navegador pode ler a chave de API salva. Use **Exportar** para backups e mantenha os arquivos em local privado, pois eles contêm suas conversas e anexos.
+- Conversas, memórias, anexos e arquivos criados pela IA ficam só no seu navegador (IndexedDB). A chave de API fica no localStorage do navegador.
+- Mensagens, anexos, memórias e as chamadas de ferramenta usadas para criar arquivos são enviados à API do Gemini (Google) para gerar as respostas. A voz é enviada pelo Chrome ao serviço de fala do Google.
+- Quem tiver acesso ao perfil do seu navegador pode ler a chave de API salva. Use **Exportar** para backups e mantenha os arquivos em local privado, pois eles contêm suas conversas, anexos e arquivos.
 
 ---
 
@@ -89,6 +91,7 @@ O que você precisa ter:
 1. Crie uma chave de API no [Google AI Studio](https://aistudio.google.com/apikey).
 2. Abra o app, toque em ⚙, cole a chave em **Cole sua API Key do Gemini aqui** e toque em **Salvar chave**.
 3. Escolha o modelo, a temperatura, a voz e a personalidade, e comece a conversar.
+4. Para criar um arquivo, peça por exemplo: *"Crie um arquivo .txt chamado notas.txt com minha lista de compras."* Depois abra **📁 Arquivos** no cabeçalho para baixar ou apagar o arquivo.
 
 > Se a interface estiver em inglês, troque o idioma em ⚙ → *Interface language* → Português.
 

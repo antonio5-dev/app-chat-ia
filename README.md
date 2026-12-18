@@ -39,11 +39,13 @@ A progressive web app (PWA) for chatting with AI. It runs entirely in the browse
 - Text files: `.txt`, `.md`, `.csv`, `.json`, `.html`, source code and similar (first 300,000 characters).
 - Full attachment contents are sent only for the last 2 messages that have attachments; older ones appear to the AI as a file name.
 - **Storage control:** attachments stay in your browser until you delete the chat. ⚙ shows how much space they use. **Free up space** removes the contents of old attachments (the 2 latest of each chat are kept). **Auto-clean** can do the same automatically for attachments older than 7, 30 or 90 days (off by default). Chat text and image thumbnails always stay; the AI just can no longer read the removed files.
+- **AI-created `.txt` files:** ask the AI to create, write or save a `.txt` file. It uses the `criar_arquivo_txt` tool to save the complete text in the browser's file library — nothing is written to your device's disk. If a file with the same name already exists in the library, it is updated.
+- **File library (📁 Files):** a closable tab in the header lists the files created by the AI and the files you sent as attachments. It shows name, origin, size and date, and lets you **download** or **delete** each file individually. Deleting an attachment from the library removes its stored content (the message keeps only the file name); deleting an AI-created file removes it from the library.
 
 **Interface and PWA**
 - English (default) and Portuguese (BR) interface.
 - Install button for phone or PC. A service worker caches the app shell (chatting still needs internet).
-- Export / Import of all chats and memories (backups from older versions can be imported too).
+- Export / Import of all chats, memories, attachments and the file library (backups from older versions can be imported too).
 
 ---
 
@@ -76,9 +78,9 @@ What you do need:
 
 ## 🔒 Privacy
 
-- Chats, memories and attachments are stored only in your browser (IndexedDB). Your API key is stored in the browser's localStorage.
-- Messages, attachments and memories are sent to Google's Gemini API to generate replies. Voice input is sent to Google's speech service by Chrome.
-- Anyone with access to your browser profile can read the saved API key. Use **Export** for backups and keep them private, because they contain your conversations and attachments.
+- Chats, memories, attachments and files created by the AI are stored only in your browser (IndexedDB). Your API key is stored in the browser's localStorage.
+- Messages, attachments, memories and tool calls used to create files are sent to Google's Gemini API to generate replies. Voice input is sent to Google's speech service by Chrome.
+- Anyone with access to your browser profile can read the saved API key. Use **Export** for backups and keep them private, because they contain your conversations, attachments and files.
 
 ---
 
@@ -89,6 +91,7 @@ What you do need:
 1. Create an API key in [Google AI Studio](https://aistudio.google.com/apikey).
 2. Open the app, tap ⚙, paste the key into **Paste your Gemini API key here**, and tap **Save key**.
 3. Choose the model, temperature, voice and personality, and start chatting.
+4. To create a file, ask for example: *"Create a .txt file called notes.txt with my shopping list."* Then open **📁 Files** in the header to download or delete it.
 
 ### Option 1 — Use the Vercel website (easiest)
 
